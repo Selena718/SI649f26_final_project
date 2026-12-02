@@ -83,7 +83,8 @@ def compute(sy: pd.DataFrame, us: pd.DataFrame, scatter: pd.DataFrame, scatter_y
     s["n_rose"] = str(int((piv["v1"] > piv["v0"]).sum()))
     s["n_compared"] = str(len(piv))
     both = ob[ob["year"].isin([y0, y1])].pivot_table(index="abbr", columns="year", values="value").dropna()
-    rho = both[y0].corr(both[y1], method="spearman") if len(both) > 2 else float("nan")
+    # Spearman rho = Pearson correlation of the ranks (avoids needing scipy)
+    rho = both[y0].rank().corr(both[y1].rank()) if len(both) > 2 else float("nan")
     s["rank_corr"] = f"{rho:.2f}"
     if rho >= 0.7:
         s["rank_sentence"] = (f"the order of states barely changes. The rank correlation between states' {y0} and {y1} "
