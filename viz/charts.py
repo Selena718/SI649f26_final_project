@@ -1,13 +1,25 @@
-"""Altair chart definitions.
+"""Altair chart definitions for the article.
 
-Every chart reads its data by URL (planned to be included in data/*.json, written by build.py [our next person Xinyi will do this])
-so the saved Vega-Lite specs stay small and the same tidy files can be downloaded by readers. All charts share one theme (see `themed`).
+Relationship to the other modules
+---------------------------------
+config.py  supplies shared constants: question IDs, state metadata, the color
+           palette and binning, and the default selected state.
+data.py    produces the five tidy tables these charts visualize:
+           state_year, us_year, behavior_scatter, demographics, report_card.
+           Each table is saved as data/<name>.json; the U.S. state shapes are
+           saved as data/us-10m.json.
+stats.py   computes the numbers quoted in the text from the same tables, so
+           the text and the charts always agree.
 
-Four Interactive Charts
-=========================================================================================================
+Every chart references its data by relative URL (data/*.json) instead of
+embedding it, so each Vega-Lite spec stays small and several charts can share
+one data file. All charts share one visual theme (see `themed`).
+
+Charts
+------
 fig_paradox  supporting line chart: U.S. obesity vs inactivity over time
 vis1_map     Vis 1  choropleth + year slider + measure toggle, linked to state trend lines
-vis2_scatter Vis 2  behavior vs obesity scatter, behavior dropdown, region legend filter, live trend line
+vis2_scatter Vis 2  behavior vs obesity scatter, behavior dropdown, region legend highlight, live trend line
 vis3_demo    Vis 3  demographic gaps (dot + 95% CI), dimension radio + place dropdown, two aligned panels
 vis4_card    Vis 4  heat map of every state x year, click a row -> state "report card" vs U.S.
 """
@@ -18,7 +30,7 @@ import pandas as pd
 
 from . import config as C
 
-# Data files (relative to index.html)
+# Data files, referenced by relative URL (resolved by the browser when the chart is displayed)
 SY = alt.UrlData("data/state_year.json", format=alt.DataFormat(type="json"))
 US = alt.UrlData("data/us_year.json", format=alt.DataFormat(type="json"))
 SC = alt.UrlData("data/behavior_scatter.json", format=alt.DataFormat(type="json"))
@@ -26,14 +38,19 @@ DEMO = alt.UrlData("data/demographics.json", format=alt.DataFormat(type="json"))
 CARD = alt.UrlData("data/report_card.json", format=alt.DataFormat(type="json"))
 TOPO = alt.topo_feature("data/us-10m.json", "states")
 
-W = 640  # main plot width, matches the article's wide figure column
+W = 640  # main plot width in pixels, shared by all charts
 
 
-# ============================================================================
-# Shared pieces: following the design principle -- keep the mapping consistent across views
-# ============================================================================
+# ---------------------------------------------------------------------------
+# Shared pieces
+# ---------------------------------------------------------------------------
 def themed(chart):
-    """One cohesive look for every figure (fonts, inks, recessive grid)."""
+    """One cohesive look for every figure (fonts, inks, recessive grid).
+
+    autosize resize=True lets the chart re-measure itself after an interaction,
+    e.g. when a filter changes the number of rows or the length of axis labels.
+    """
+    chart = chart.properties(autosize=alt.AutoSizeParams(type="pad", resize=True))
     return (
         chart.configure(font=C.FONT, background=C.BG,
                         padding={"left": 4, "right": 28, "top": 6, "bottom": 4})
@@ -73,9 +90,9 @@ STATE_TIP = [
 ]
 
 
-# =============================================================================
+# ---------------------------------------------------------------------------
 # Supporting figure: the national paradox
-# =============================================================================
+# ---------------------------------------------------------------------------
 def fig_paradox(y0: int, y1: int):
     base = alt.Chart(US).transform_calculate(
         short=f"datum.measure == '{C.MEASURE_OB}' ? 'Obesity' : 'No leisure-time activity'")
@@ -108,9 +125,9 @@ def fig_paradox(y0: int, y1: int):
     return themed(chart)
 
 
-# =============================================================================
+# ---------------------------------------------------------------------------
 # Vis 1: the map that kept getting darker
-# =============================================================================
+# ---------------------------------------------------------------------------
 def vis1_map(y0: int, y1: int):
     year = alt.param(name="yr", value=y1,
                      bind=alt.binding_range(min=y0, max=y1, step=1, name="Year "))
@@ -124,7 +141,7 @@ def vis1_map(y0: int, y1: int):
                                 clear="mouseout", empty=False)
     now = "datum.year == yr && datum.measure == measure"
 
-    # headline banner (updates with slider + toggle)
+    # --- headline banner (updates with slider + toggle) ---
     us_txt = alt.Chart(US).transform_filter(now).transform_calculate(
         lbl='datum.year + "  ·  U.S. average " + format(datum.value, ".1f") + "%"'
     ).mark_text(align="left", baseline="middle", fontSize=22, fontWeight=700, color=C.INK).encode(
@@ -137,7 +154,7 @@ def vis1_map(y0: int, y1: int):
         x=alt.value(0), y=alt.value(42), text="lbl:N")
     banner = alt.layer(us_txt, count).properties(width=W, height=54)
 
-    # choropleth
+    # --- choropleth ---
     background = alt.Chart(TOPO).mark_geoshape(fill=C.NODATA, stroke=C.BG, strokeWidth=0.8).project("albersUsa")
     states = alt.Chart(SY).transform_filter(now).transform_lookup(
         lookup="id", from_=alt.LookupData(data=TOPO, key="id"), as_="geo"
@@ -152,7 +169,7 @@ def vis1_map(y0: int, y1: int):
     ).mark_geoshape(filled=False, stroke=C.INK, strokeWidth=2.4).encode(shape="geo:G").project("albersUsa")
     the_map = alt.layer(background, states, outline).properties(width=W, height=380)
 
-    # linked trend lines
+    # --- linked trend lines ---
     X = alt.X("year:Q", title=None, scale=alt.Scale(domain=[y0, y1]),
               axis=alt.Axis(format="d", values=list(range(y0, y1 + 1, 2)), grid=False))
     Y = alt.Y("value:Q", title="% of adults", scale=alt.Scale(domain=[10, 45]),
@@ -182,9 +199,9 @@ def vis1_map(y0: int, y1: int):
     return themed(chart)
 
 
-# =============================================================================
+# ---------------------------------------------------------------------------
 # Vis 2: where people move less (and eat fewer vegetables)
-# =============================================================================
+# ---------------------------------------------------------------------------
 def vis2_scatter(behaviors: list[str], default: str):
     behavior = alt.param(name="behavior", value=default,
                          bind=alt.binding_select(options=behaviors, name="Behavior "))
@@ -234,16 +251,19 @@ def vis2_scatter(behaviors: list[str], default: str):
     return themed(chart)
 
 
-# =============================================================================
+# ---------------------------------------------------------------------------
 # Vis 3: the gap inside every state
-# =============================================================================
+# ---------------------------------------------------------------------------
 def _demo_panel(measure: str, title: str, color: str, show_axis: bool):
     base = alt.Chart(DEMO).transform_filter(f"datum.measure == '{measure}' && datum.dim == dim")
     sel = base.transform_filter("datum.state == place")
     ref = base.transform_filter(f"datum.abbr == '{C.US}' && place != '{C.US_NAME}'")
 
     Y = alt.Y("group:N", sort=alt.EncodingSortField(field="order", op="min", order="ascending"), title=None,
-              axis=alt.Axis(labelLimit=230, labelFontSize=12, labelColor=C.INK, ticks=False, domain=False)
+              # fixed label column (minExtent = maxExtent) so the panel never shifts or clips
+              # when the dimension changes from short labels (Sex) to long ones (Race/Ethnicity)
+              axis=alt.Axis(labelLimit=230, labelFontSize=12, labelColor=C.INK, ticks=False, domain=False,
+                            minExtent=235, maxExtent=235)
               if show_axis else None)
     scale = alt.Scale(domain=[0, 70])
     X = alt.X("value:Q", title="% of adults", scale=scale, axis=alt.Axis(values=[0, 10, 20, 30, 40, 50, 60, 70]))
@@ -264,7 +284,8 @@ def _demo_panel(measure: str, title: str, color: str, show_axis: bool):
         x=alt.value(0), y=alt.value(-12), text="lbl:N")
     return alt.layer(ci, us_tick, dot, txt, gap).properties(
         width=300, height=alt.Step(36),
-        title=alt.TitleParams(title, color=color, fontSize=15, offset=26))
+        # frame="group": title starts at the plot's left edge, aligned with the gap note and the dots
+        title=alt.TitleParams(title, color=color, fontSize=15, offset=26, frame="group"))
 
 
 def vis3_demo(places: list[str]):
@@ -286,9 +307,9 @@ def vis3_demo(places: list[str]):
     return themed(chart)
 
 
-# =============================================================================
+# ---------------------------------------------------------------------------
 # Vis 4: every state, every year -> your state's report card
-# =============================================================================
+# ---------------------------------------------------------------------------
 def vis4_card(y0: int, y1: int):
     pick4 = alt.selection_point(name="pick4", fields=["abbr"], value=[{"abbr": C.DEFAULT_STATE}],
                                 on="click", clear=False, toggle=False, empty=False)
