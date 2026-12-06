@@ -87,12 +87,11 @@ def compute(sy: pd.DataFrame, us: pd.DataFrame, scatter: pd.DataFrame, scatter_y
     rho = both[y0].rank().corr(both[y1].rank()) if len(both) > 2 else float("nan")
     s["rank_corr"] = f"{rho:.2f}"
     if rho >= 0.7:
-        s["rank_sentence"] = (f"the order of states barely changes. The rank correlation between states' {y0} and {y1} "
-                              f"obesity rates is ρ = {rho:.2f}, so most of the states with the highest rates today "
-                              f"also had the highest rates {y1 - y0} years ago.")
+        s["rank_sentence"] = (f"State rankings have barely moved: most of the states with the highest rates today "
+                              f"also had the highest rates in {y0}.")
     else:
-        s["rank_sentence"] = (f"the order of states has shifted. The rank correlation between states' {y0} and {y1} "
-                              f"obesity rates is only ρ = {rho:.2f}.")
+        s["rank_sentence"] = (f"State rankings have shifted since {y0}: today's highest-rate states are not all "
+                              f"the ones that led then.")
     s["max_rise"] = f1((piv["v1"] - piv["v0"]).max())
     s["max_rise_state"] = C.STATES[(piv["v1"] - piv["v0"]).idxmax()][1]
 
@@ -101,7 +100,7 @@ def compute(sy: pd.DataFrame, us: pd.DataFrame, scatter: pd.DataFrame, scatter_y
     parts = [f"{r} {f1(v)}%" for r, v in reg.items()]
     s["region_sentence"] = _join(parts)
     s["top_region"] = reg.index[0]
-    s["region_note"] = ("The Midwest, not the South, now has the highest average, a shift you can watch happen "
+    s["region_note"] = ("The Midwest, not the South, now has the highest average, a shift visible "
                         "on the map in Interactive 1." if reg.index[0] == "Midwest" else
                         f"The {reg.index[0]} has the highest average.")
 

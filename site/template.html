@@ -32,7 +32,7 @@
 
   <figure class="strip">
     {{HERO_SVG}}
-    <figcaption>Each square is one state (or D.C.), sorted from lowest to highest adult obesity rate. Same colors as every map in this story. {{LEGEND}}</figcaption>
+    <figcaption>Each square is one state (or D.C.), sorted from lowest to highest adult obesity rate, in {{first_year}} (top) and {{latest_year}} (bottom). {{LEGEND}}</figcaption>
   </figure>
 </header>
 
@@ -48,25 +48,20 @@
 <section>
 <h2><span class="sec-num">1</span>A map that kept getting darker</h2>
 
-<p>Drag the slider below from {{first_year}} to {{latest_year}} and watch the map. In the early years most states are in the middle orange bands. By the end, the darkest bands have spread out from the South through the Ohio Valley and across the Plains. In {{latest_year}}, {{top_state}} had the highest rate ({{top_value}}%). {{low_state}} had the lowest of any state ({{low_value}}%), and the District of Columbia was at {{dc_value}}%. For comparison, the national rate in {{first_year}} was {{us_ob_first}}%.</p>
+<p>In {{first_year}}, most states fell in the middle shades of orange. By {{latest_year}}, the darkest shades had spread out from the South through the Ohio Valley and across the Plains. {{top_state}} had the highest rate ({{top_value}}%), and {{low_state}} had the lowest of any state ({{low_value}}%). The District of Columbia was at {{dc_value}}%. For comparison, the national rate in {{first_year}} was {{us_ob_first}}%.</p>
 
 <figure class="vis wide" id="vis1">
   <figcaption class="vis-head">
     <span class="kicker">Interactive 1</span>
-    <h3>Adult obesity and inactivity by state, {{first_year}}–{{latest_year}}</h3>
-    <ul class="how">
-      <li><b>Drag</b> the year slider to move through time. The colors keep the same meaning in every year.</li>
-      <li><b>Switch</b> to “No leisure-time physical activity” to see inactivity on the same scale.</li>
-      <li><b>Click</b> any state to show its trend line below, next to the U.S. average. Hover for exact values and confidence intervals.</li>
-    </ul>
+    <h3>Obesity rose in {{n_rose}} of {{n_compared}} states between {{first_year}} and {{latest_year}}</h3>
   </figcaption>
   <div class="vis-mount" data-vis="vis1_map" data-label="Choropleth map of adult obesity by state with a year slider, linked to a line chart of each state's trend."></div>
-  <p class="note">{{missing_latest_sentence}} Gray means no estimate. Michigan is selected to start.</p>
+  <p class="note">{{missing_latest_sentence}}</p>
 </figure>
 
-<p>Two design choices matter here. First, the colors use fixed bins (below 20%, 20–25%, and so on up to 40% and above), the same bins CDC uses in <a href="https://www.cdc.gov/obesity/data-and-statistics/adult-obesity-prevalence-maps.html">its own obesity maps</a>. Because the bins never change with the slider, a darker state in {{latest_year}} really is higher than a lighter state in {{first_year}}. Second, a map is good at showing <em>where</em> but bad at showing <em>how much things changed</em>, so the line chart below it plots every state on one shared scale. The gray band of state lines moves upward as a group. That is the main pattern: the increase was national, not limited to a few states.</p>
+<p>The rise was not limited to a few places. The whole band of state lines moved upward together, and {{n35_latest}} states now sit at or above the 35% mark, compared with {{n35_first}} in {{first_year}}.</p>
 
-<p>If you switch the measure to inactivity, the map gets <em>lighter</em> over time, which is the opposite of what happens with obesity. The next chart looks at that gap.</p>
+<p>Inactivity tells a different story. Measured on the same scale, the map of adults who get no physical activity in their free time grew <em>lighter</em> over the same years.</p>
 </section>
 
 <!-- =============================================================== -->
@@ -78,41 +73,33 @@
 <figure class="vis" id="fig-paradox">
   <figcaption class="vis-head">
     <span class="kicker">Supporting chart</span>
-    <h3>U.S. adults with obesity vs. adults with no leisure-time physical activity</h3>
-    <p class="how-inline">Hover to read both values for a year. Shaded bands are 95% confidence intervals.</p>
+    <h3>Obesity kept climbing while inactivity drifted down</h3>
   </figcaption>
   <div class="vis-mount" data-vis="fig_paradox" data-label="Line chart: U.S. obesity rising steadily while inactivity stays flat or falls."></div>
-  <p class="note">Why the inactivity line zigzags: in odd-numbered years BRFSS asks a longer set of physical-activity questions, and question context changes how people answer. Compare odd years with odd years and even years with even years.</p>
+  <p class="note">U.S. adults. Shaded bands show the margin of error.</p>
 </figure>
 
-<p>Both lines are on one percentage axis, so they can be compared directly; the chart doesn't use a second y-axis. The zigzag in the inactivity line is a good example of why the shape of the data matters. If you read it naively, it looks like inactivity jumps every other year. In fact, the survey design changes every other year. This is also why the article's activity-guideline measures appear only in some years: the dataset includes them only for {{yr_Q043}} and earlier odd years.</p>
-
-<p>This survey cannot tell us <em>why</em> obesity kept rising while inactivity did not. It does not measure diet in detail, sleep, medications, or the food environment. What it can show is that “people stopped exercising” does not explain the national trend by itself. Exercise still matters, though, and to see how, we have to compare places.</p>
+<p>This survey cannot tell us <em>why</em> obesity kept rising while inactivity did not. It does not measure diet in detail, sleep, medications, or the food environment. What it can show is that “people stopped exercising” does not explain the national trend by itself. Exercise still matters, though, as the comparison between states shows.</p>
 </section>
 
 <!-- =============================================================== -->
 <section>
 <h2><span class="sec-num">3</span>Place still predicts weight</h2>
 
-<p>Across states, the relationship between activity and obesity is clear. In {{yr_Q047}}, states with more inactive adults tended to have more adults with obesity (correlation <b>r = {{r_Q047}}</b> across {{n_Q047}} states). States where more people met the federal <a href="https://odphp.health.gov/our-work/nutrition-physical-activity/physical-activity-guidelines/current-guidelines/top-10-things-know">150-minutes-a-week aerobic guideline</a> tended to have <em>less</em> obesity (r = {{r_Q043}} in {{yr_Q043}}). Diet shows the same pattern: the share of adults eating vegetables less than once a day tracks obesity with r = {{r_Q019}}.</p>
+<p>Across states, the link between activity and obesity is strong. In {{yr_Q047}}, states with more inactive adults tended to have more adults with obesity: a correlation of <b>{{r_Q047}}</b> across {{n_Q047}} states, where 1 would be a perfect match. States where more people met the federal <a href="https://odphp.health.gov/our-work/nutrition-physical-activity/physical-activity-guidelines/current-guidelines/top-10-things-know">150-minutes-a-week aerobic guideline</a> tended to have <em>less</em> obesity (a correlation of {{r_Q043}} in {{yr_Q043}}). Diet follows the same pattern: the share of adults eating vegetables less than once a day tracks obesity with a correlation of {{r_Q019}}.</p>
 
 <figure class="vis wide" id="vis2">
   <figcaption class="vis-head">
     <span class="kicker">Interactive 2</span>
-    <h3>How each state's habits line up with its obesity rate</h3>
-    <ul class="how">
-      <li><b>Choose a behavior</b> from the menu. The x-axis, trend line and correlation update.</li>
-      <li><b>Click a region</b> in the legend to highlight it; shift-click to add another. Double-click empty space to reset.</li>
-      <li><b>Hover</b> over a mark for the state's exact numbers and survey year.</li>
-    </ul>
+    <h3>States where more adults are inactive tend to have more obesity</h3>
   </figcaption>
   <div class="vis-mount" data-vis="vis2_scatter" data-label="Scatter plot of state obesity rate against a selectable health behavior, colored by Census region."></div>
-  <p class="note">Each behavior uses its own most recent survey year with obesity data for most states. Correlation is across states, not people (see “What this data can’t tell us”).</p>
+  <p class="note">Each behavior uses its most recent survey year. These are patterns across states, not proof about individuals.</p>
 </figure>
 
-<p>Try “No leisure-time physical activity” and then highlight the South. Southern states such as West Virginia, Kentucky and Arkansas sit toward the upper right: more inactivity and more obesity. Now highlight the Midwest. Many Plains and Great Lakes states sit <em>above</em> the trend line, with more obesity than their inactivity alone would predict. That is a reminder that activity is only part of the picture. Averaging the states in each region for {{latest_year}} gives this ranking from highest to lowest: {{region_sentence}}. {{region_note}} Then switch to “Meets aerobic activity guideline.” The cloud tilts the other way, and Western states such as Colorado and Utah move to the lower right.</p>
+<p>Southern states such as West Virginia, Kentucky and Arkansas combine high inactivity with high obesity. Many Midwestern states are a different case: they sit above the trend line, with more obesity than their inactivity alone would predict. Averaging the states in each region for {{latest_year}} gives this ranking, from highest to lowest: {{region_sentence}}. {{region_note}}</p>
 
-<p>Color and shape both encode the region, so the chart still works for readers with color-vision deficiencies or on a grayscale printout. The four colors were checked so that every pair stays distinguishable under common forms of color blindness. Each state also has a small text label, so you can find one without relying on color.</p>
+<p>For the aerobic guideline, the pattern runs the other way. Western states such as Colorado and Utah have some of the most active adults and some of the lowest obesity rates. Activity matters, but it is only part of the picture.</p>
 </section>
 
 <!-- =============================================================== -->
@@ -131,44 +118,30 @@
 <figure class="vis wide" id="vis3">
   <figcaption class="vis-head">
     <span class="kicker">Interactive 3</span>
-    <h3>Who is affected: obesity and inactivity by group</h3>
-    <ul class="how">
-      <li><b>Compare by</b> income, education, age, race/ethnicity or sex.</li>
-      <li><b>Pick a place.</b> When you choose a state, gray ticks show the U.S. value for each group.</li>
-      <li>Dots are estimates; faint bars are <b>95% confidence intervals</b>. Wide bars mean few respondents, so read them with care.</li>
-    </ul>
+    <h3>Income and education gaps are far larger for inactivity than for obesity</h3>
   </figcaption>
-  <div class="vis-mount" data-vis="vis3_demo" data-label="Dot plot with confidence intervals of obesity and inactivity by demographic group for a selected place."></div>
-  <p class="note">“Data not reported” income responses are excluded. Some small groups have no estimate in some states.</p>
+  <div class="vis-mount" data-vis="vis3_demo" data-label="Dot plot with margins of error of obesity and inactivity by demographic group for a selected place."></div>
+  <p class="note">Faint bars show each estimate's margin of error; gray ticks mark the U.S. value. “Data not reported” income responses are excluded, and some small groups have no estimate in some states.</p>
 </figure>
 
-<p>The two panels share one vertical list of groups and one 0–70% scale, so the eye can move straight across a row and compare a group's obesity rate with its inactivity rate. We used dots on a common axis rather than bars because the comparison here is between positions, and position on a shared scale is the channel people read most accurately. Showing the confidence intervals matters: for small groups in small states, the uncertainty can be larger than the gap you think you see.</p>
-
-<p>Use the place menu to test the national pattern in your own state. Check whether the step from the lowest to the highest income group, or from no diploma to a college degree, is again bigger for inactivity than for obesity. Free time, safe places to exercise and the money to use them are not spread evenly, and this chart shows how big those gaps are in each place.</p>
+<p>Across income groups, the share of adults who get no leisure-time activity varies by {{inc_pa_spread}} points, while the obesity rate varies by only {{inc_ob_spread}}. Moving more takes free time, safe places to exercise and often money, and those are not spread evenly. The gaps show up more clearly in how much people move than in how much they weigh.</p>
 </section>
 
 <!-- =============================================================== -->
 <section>
 <h2><span class="sec-num">5</span>How does your state compare?</h2>
 
-<p>The last chart brings everything together for one place. On the left, every state's obesity rate for every year appears as one row of colored cells, with the highest current rates at the top. Click a row, and the panel on the right shows how that state compares with the U.S. on six measures. Each measure is written as an unhealthy outcome, so a bar to the right always means “worse than the nation.”</p>
+<p>{{rank_sentence}} But a ranking alone can mislead: a state a fraction of a point above the national rate may not really differ from it once survey error is taken into account.</p>
 
 <figure class="vis wide" id="vis4">
   <figcaption class="vis-head">
     <span class="kicker">Interactive 4</span>
-    <h3>Every state, every year, and a report card for the one you pick</h3>
-    <ul class="how">
-      <li><b>Click</b> any cell in the heat map to load that state's report card (the ◀ marks the current state).</li>
-      <li>Bars show the difference from the U.S. in <b>percentage points</b>. Orange means clearly worse, blue clearly better, and gray means the U.S. value falls inside the state's 95% confidence interval.</li>
-    </ul>
+    <h3>Every state's obesity rate since {{first_year}}, and how each compares with the nation</h3>
   </figcaption>
   <div class="vis-mount" data-vis="vis4_card" data-label="Heat map of obesity by state and year with a linked bar chart comparing the selected state to the U.S. on six indicators."></div>
-  <p class="note">Measures that count healthy behavior (meeting the aerobic guideline, muscle strengthening) are flipped to their unhealthy counterpart (100 − value) so that every bar reads in the same direction.</p>
 </figure>
 
 <p>Take {{def_state}}. Its obesity rate was {{def_ob_latest}}% in {{def_ob_year}}, ranking #{{def_rank}} of {{def_n_ranked}} reporting jurisdictions, up from {{def_ob_first}}% in {{first_year}}. {{def_card_sentence}} Across all states, {{card_ob_worse}} have obesity rates clearly above the national rate and {{card_ob_better}} are clearly below it.</p>
-
-<p>The heat map makes it easy to compare whole rows: {{rank_sentence}} The report card adds the statistical caution a ranking leaves out. Being a few tenths of a point above the U.S. is often not distinguishable from being at the U.S. rate, so those differences are shown in gray.</p>
 </section>
 
 <!-- =============================================================== -->
@@ -176,18 +149,17 @@
 <h2><span class="sec-num">6</span>What this data can’t tell us</h2>
 <ul>
   <li><b>It is self-reported.</b> BMI comes from the heights and weights people give over the phone. People tend to overstate height and understate weight, so true obesity is probably <em>higher</em> than shown.</li>
-  <li><b>It describes places, not people.</b> A correlation across states (Interactive 2) does not mean that any single inactive person will have obesity. Assuming it does is called the ecological fallacy.</li>
-  <li><b>Questions rotate.</b> Activity-guideline questions are asked only in some odd years and fruit and vegetable questions only in some years, so each comparison uses the most recent year available, and that year is labeled on every chart.</li>
-  <li><b>Gaps exist.</b> {{missing_latest_sentence}} Some small demographic groups have no estimate, and others have wide confidence intervals.</li>
-  <li><b>Correlation is not causation.</b> Income, education, age structure, rural access to recreation and food environments all overlap. This dataset cannot separate them.</li>
+  <li><b>It describes places, not people.</b> A pattern across states does not mean that any single inactive person will have obesity.</li>
+  <li><b>Questions rotate.</b> Activity-guideline questions are asked only in some odd years, and fruit and vegetable questions only in some years, so each comparison uses the most recent year available.</li>
+  <li><b>Gaps exist.</b> {{missing_latest_sentence}} Some small groups have no estimate, and others have wide margins of error.</li>
+  <li><b>Correlation is not causation.</b> Income, education, age, access to places to exercise and food environments all overlap. This data cannot separate them.</li>
 </ul>
 </section>
 
 <section class="method">
-<h2>About the data and methods</h2>
-<p><b>Source.</b> CDC, Division of Nutrition, Physical Activity, and Obesity: <a href="{{DATASET_CATALOG}}">Nutrition, Physical Activity, and Obesity – Behavioral Risk Factor Surveillance System</a> (<a href="{{DATASET_PAGE}}">data.cdc.gov</a>). Each row of the raw file is one estimate for a question × location × year × population group, with a 95% confidence interval and sample size. Data retrieved {{retrieved}}.</p>
-<p><b>Processing.</b> We kept six questions: obesity, no leisure-time activity, meeting the aerobic guideline, muscle strengthening, and fruit and vegetable intake. We used the “Total” rows for state comparisons and the income, education, age, race/ethnicity and sex rows for Interactive 3. State results cover the 50 states and D.C.; territories are left out of the maps. Census regions follow the U.S. Census Bureau definitions. Correlations are Pearson's r across states. In the report card, a state is “clearly” different when the U.S. estimate lies outside the state's 95% confidence interval. Every number in this text is computed by the build script from the same files the charts use.</p>
-<p><b>Tools.</b> Python (pandas) for cleaning; <a href="https://altair-viz.github.io/">Altair</a> / Vega-Lite {{VEGALITE}} for the interactive charts; hosted on GitHub Pages. Code and processed data: <a href="{{REPO_URL}}">GitHub repository</a>. Download the chart data: <a href="data/state_year.json">state × year</a>, <a href="data/behavior_scatter.json">behaviors</a>, <a href="data/demographics.json">demographics</a>, <a href="data/report_card.json">report card</a>.</p>
+<h2>About the data</h2>
+<p>The data comes from the CDC’s <a href="{{DATASET_CATALOG}}">Nutrition, Physical Activity, and Obesity – Behavioral Risk Factor Surveillance System</a> (<a href="{{DATASET_PAGE}}">data.cdc.gov</a>), a yearly phone survey of U.S. adults. We used six measures for the 50 states and D.C. from {{first_year}} to {{latest_year}}: obesity, no leisure-time physical activity, meeting the aerobic and muscle-strengthening guidelines, and eating fruit or vegetables less than once a day. Breakdowns by income, education, age, race/ethnicity and sex come from the same survey. Regions follow U.S. Census Bureau definitions. Data retrieved {{retrieved}}.</p>
+<p>Code and processed data are on <a href="{{REPO_URL}}">GitHub</a>. Download the chart data: <a href="data/state_year.json">state × year</a>, <a href="data/behavior_scatter.json">behaviors</a>, <a href="data/demographics.json">demographics</a>, <a href="data/report_card.json">report card</a>.</p>
 <p><b>Further reading.</b> <a href="https://www.cdc.gov/obesity/data-and-statistics/adult-obesity-prevalence-maps.html">CDC Adult Obesity Prevalence Maps</a> · <a href="https://www.cdc.gov/brfss/index.html">About BRFSS</a> · <a href="https://odphp.health.gov/our-work/nutrition-physical-activity/physical-activity-guidelines/current-guidelines/top-10-things-know">Physical Activity Guidelines for Americans, 2nd ed.</a> · <a href="https://www2.census.gov/geo/pdfs/maps-data/maps/reference/us_regdiv.pdf">Census regions and divisions</a></p>
 </section>
 
