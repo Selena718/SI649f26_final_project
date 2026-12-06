@@ -185,14 +185,14 @@ def vis1_map(y0: int, y1: int):
         X, Y, tooltip=STATE_TIP)
     rule = alt.Chart(US).transform_filter(now).mark_rule(color=C.INK_3, strokeDash=[3, 3]).encode(X)
     us_line = alt.Chart(US).transform_filter(m_only).mark_line(strokeWidth=2.6, color=C.INK).encode(X, Y)
-    us_lbl = alt.Chart(US).transform_filter(f"{m_only} && datum.year == {y1}").mark_text(
-        align="left", dx=7, dy=-7, fontSize=11, fontWeight=700, color=C.INK).encode(X, Y, text=alt.value("U.S."))
+    # us_lbl = alt.Chart(US).transform_filter(f"{m_only} && datum.year == {y1}").mark_text(
+    #     align="left", dx=7, dy=-7, fontSize=11, fontWeight=700, color=C.INK).encode(X, Y, text=alt.value("U.S."))
     sel = alt.Chart(SY).transform_filter(m_only).transform_filter(pick)
     sel_line = sel.mark_line(strokeWidth=2.6, color=C.ACCENT,
                              point=alt.OverlayMarkDef(size=26, color=C.ACCENT, filled=True)).encode(
         X, Y, tooltip=STATE_TIP)
     sel_lbl = sel.transform_joinaggregate(maxyr="max(year)").transform_filter(
-        "datum.year == datum.maxyr").mark_text(align="left", dx=7, dy=8, fontSize=11, fontWeight=700,
+        "datum.year == datum.maxyr").mark_text(align="left", dx=7, dy=0, fontSize=11, fontWeight=700,
                                                color=C.ACCENT).encode(X, Y, text="state:N")
     # annotation: CDC marks states at or above 35% as having the highest obesity
     Y35 = alt.Y("v:Q", title="% of adults", scale=alt.Scale(domain=[10, 45]))
@@ -201,7 +201,7 @@ def vis1_map(y0: int, y1: int):
     ref35_lbl = alt.Chart(pd.DataFrame({"v": [35]})).mark_text(
         align="left", dx=4, dy=-7, fontSize=11, color=C.INK_2).encode(
         y=Y35, x=alt.value(0), text=alt.value("35%: CDC’s highest-obesity level"))
-    lines = alt.layer(ref35, ref35_lbl, rule, others, us_line, sel_line, others_hit, us_lbl, sel_lbl).properties(
+    lines = alt.layer(ref35, ref35_lbl, rule, others, us_line, sel_line, others_hit, sel_lbl).properties(
         width=W, height=210,
         title=alt.TitleParams(f"Every state, {y0}–{y1}",
                               subtitle="Black = U.S.  ·  blue = selected state  ·  gray = all other states"))
