@@ -143,36 +143,45 @@ DEFAULT_STATE = "MI"           # Go Blue: the state pre-selected in Vis 1 and Vi
 # --------------------------------------------------------------------------
 # Visual design tokens (shared by charts and CSS)
 # --------------------------------------------------------------------------
-FONT = "Inter, 'Helvetica Neue', Arial, sans-serif"
-BG = "#fbf8f3"            # warm paper
-INK = "#1d1a16"           # primary text
-INK_2 = "#5c544b"         # secondary text
-INK_3 = "#6f665c"         # tertiary / annotations (5.3:1 on BG, passes WCAG AA for small text)
-GRID = "#ebe5db"
-NODATA = "#d9d3c9"
-CONTEXT = "#d6cfc4"       # de-emphasized "other states" lines
+# Visual style: "Obesity Facts", modeled on the Nutrition Facts label that every
+# U.S. reader already knows: white background, black type and heavy rules, one
+# red accent for obesity. All text colors pass WCAG AA (>= 4.5:1) on white.
+FONT = "'Libre Franklin', 'Helvetica Neue', Arial, sans-serif"
+BG = "#ffffff"            # label white
+INK = "#000000"           # primary text (label black)
+INK_2 = "#333333"         # secondary text (12.6:1)
+INK_3 = "#555555"         # tertiary / annotations (7.5:1)
+GRID = "#e9e9e9"
+NODATA = "#d4d4d4"
+CONTEXT = "#d2d2d2"       # de-emphasized "other states" lines
+DOMAIN = "#999999"        # axis lines and ticks
 
 # Sequential ramp for prevalence (%), binned like CDC's own obesity maps.
 # Same bins and colors are reused in the map, the heat map and the hero strip
 # so one color always means one value range.
 PREV_BINS = [20, 25, 30, 35, 40]
-PREV_COLORS = ["#fde5b8", "#f6c27a", "#ec9a48", "#d4702c", "#a8481b", "#66270d"]
+# Red ramp, evenly spaced in lightness (OKLab L .95 -> .35), shifting slightly from
+# orange-pink to maroon so neighboring bins (30-35% vs 35-40%, where most states fall)
+# stay easy to tell apart.
+PREV_COLORS = ["#ffe6d9", "#fec3ac", "#f7957a", "#ec5947", "#aa2a29", "#651c1f"]
 PREV_LABELS = ["< 20%", "20–25%", "25–30%", "30–35%", "35–40%", "≥ 40%"]
 
-# Categorical regions (validated for colorblind separation, all pairs) + shapes
+# Categorical regions + shapes. Checked with a palette validator on white, all pairs:
+# every color >= 3:1 contrast; worst colorblind pair is in the 6-8 band, which is
+# acceptable because region is also shown by shape (and by state labels).
 REGIONS = ["Northeast", "Midwest", "South", "West"]
-REGION_COLORS = ["#2b6cb0", "#1b9e77", "#e66101", "#a23b8f"]
+REGION_COLORS = ["#2459c8", "#0f8a5f", "#bf7f00", "#b5469e"]
 REGION_SHAPES = ["circle", "square", "triangle-up", "diamond"]
 
 # Measure accents
-OB_COLOR = "#c2571a"      # obesity (burnt orange, darkest end of the warm ramp)
-OB_TEXT = "#a8481b"       # darker orange for small text, so it passes WCAG AA contrast (5.5:1 on BG)
-PA_COLOR = "#2b6cb0"      # inactivity (blue)
-ACCENT = "#2b6cb0"        # selected state
+OB_COLOR = "#d1291a"      # obesity (label red, 5.2:1 on white)
+OB_TEXT = "#b51d17"       # darker red for small text (6.7:1)
+PA_COLOR = "#2459c8"      # inactivity (blue, 6.3:1)
+ACCENT = "#2459c8"        # selected state
 
 # Report-card status colors (diverging logic: worse / better / neutral)
 STATUS = ["Worse than U.S.", "Not clearly different", "Better than U.S."]
-STATUS_COLORS = ["#d4702c", "#978e82", "#2b6cb0"]   # neutral gray kept at >= 3:1 on BG
+STATUS_COLORS = ["#ec5947", "#8c8c8c", "#2459c8"]   # worse (same red as the 30-35% bin) / neutral gray (3.4:1) / better
 
 # Wording for the national line/value, used in every chart that shows it.
 # The U.S. row is CDC's own national estimate for all U.S. adults, not an

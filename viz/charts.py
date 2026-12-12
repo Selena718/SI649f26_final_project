@@ -57,7 +57,7 @@ def themed(chart):
         .configure_view(stroke=None)
         .configure_axis(labelColor=C.INK_2, titleColor=C.INK_2, labelFontSize=11,
                         titleFontSize=11, titleFontWeight=500, gridColor=C.GRID,
-                        domainColor="#c9c1b5", tickColor="#c9c1b5", labelPadding=4)
+                        domainColor=C.DOMAIN, tickColor=C.DOMAIN, labelPadding=4)
         .configure_legend(labelColor=C.INK_2, titleColor=C.INK_2, labelFontSize=11,
                           titleFontSize=11, titleFontWeight=600)
         .configure_title(font=C.FONT, fontSize=13, fontWeight=600, color=C.INK,
