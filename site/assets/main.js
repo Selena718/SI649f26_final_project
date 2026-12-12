@@ -11,6 +11,8 @@
     el.classList.add("loading");
     el.setAttribute("role", "figure");
     if (el.dataset.label) el.setAttribute("aria-label", el.dataset.label);
+    // Link each chart to its text description, read by screen readers.
+    if (el.dataset.desc) el.setAttribute("aria-describedby", el.dataset.desc);
     vegaEmbed(el, `charts/${name}.json`, opts)
       .then(() => el.classList.remove("loading"))
       .catch((err) => {

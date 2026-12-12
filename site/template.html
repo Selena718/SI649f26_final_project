@@ -55,7 +55,8 @@
     <span class="kicker">Interactive 1</span>
     <h3>Obesity rose in {{n_rose}} of {{n_compared}} states between {{first_year}} and {{latest_year}}</h3>
   </figcaption>
-  <div class="vis-mount" data-vis="vis1_map" data-label="Choropleth map of adult obesity by state with a year slider, linked to a line chart of each state's trend."></div>
+  <div class="vis-mount" data-vis="vis1_map" data-desc="vis1-desc" data-label="Map of adult obesity by state with a year slider, linked to a line chart of every state's trend."></div>
+  <p class="sr-only" id="vis1-desc">Map of U.S. states shaded by the share of adults with obesity, with a year slider and a choice between obesity and no leisure-time physical activity. In {{latest_year}}, {{n35_latest}} states were at or above 35%, compared with {{n35_first}} in {{first_year}}. {{top_state}} had the highest rate ({{top_value}}%) and {{low_state}} the lowest ({{low_value}}%). Below the map, a line chart shows every state from {{first_year}} to {{latest_year}}, with the U.S. overall rate in black and the selected state in blue.</p>
   <p class="note">{{missing_latest_sentence}}</p>
 </figure>
 
@@ -70,13 +71,14 @@
 
 <p>Nationally, the two measures have gone in different directions. Obesity rose from {{us_ob_first}}% to {{us_ob_latest}}%. Over the same years, {{pa_trend_sentence}}</p>
 
-<figure class="vis" id="fig-paradox">
+<figure class="vis wide" id="fig-paradox">
   <figcaption class="vis-head">
     <span class="kicker">Supporting chart</span>
     <h3>Obesity kept climbing while inactivity drifted down</h3>
   </figcaption>
-  <div class="vis-mount" data-vis="fig_paradox" data-label="Line chart: U.S. obesity rising steadily while inactivity stays flat or falls."></div>
-  <p class="note">U.S. adults. Shaded bands show the margin of error.</p>
+  <div class="vis-mount" data-vis="fig_paradox" data-desc="paradox-desc" data-label="Line chart: U.S. obesity rising steadily while inactivity drifts down."></div>
+  <p class="sr-only" id="paradox-desc">Line chart of two national rates from {{first_year}} to {{latest_year}}. Adult obesity rose from {{us_ob_first}}% to {{us_ob_latest}}%, while the share of adults with no leisure-time physical activity drifted down.</p>
+  <p class="note">CDC national estimates for all U.S. adults (not an average of the states). Shaded bands show the margin of error.</p>
 </figure>
 
 <p>This survey cannot tell us <em>why</em> obesity kept rising while inactivity did not. It does not measure diet in detail, sleep, medications, or the food environment. What it can show is that “people stopped exercising” does not explain the national trend by itself. Exercise still matters, though, as the comparison between states shows.</p>
@@ -93,7 +95,8 @@
     <span class="kicker">Interactive 2</span>
     <h3>States where more adults are inactive tend to have more obesity</h3>
   </figcaption>
-  <div class="vis-mount" data-vis="vis2_scatter" data-label="Scatter plot of state obesity rate against a selectable health behavior, colored by Census region."></div>
+  <div class="vis-mount" data-vis="vis2_scatter" data-desc="vis2-desc" data-label="Scatter plot of state obesity rate against a selectable health behavior, colored and shaped by Census region."></div>
+  <p class="sr-only" id="vis2-desc">Scatter plot with one point per state, comparing a chosen behavior with the obesity rate. For no leisure-time physical activity in {{yr_Q047}}, the correlation across {{n_Q047}} states is {{r_Q047}}: states with more inactive adults tend to have more obesity. Points are colored and shaped by Census region.</p>
   <p class="note">Each behavior uses its most recent survey year. These are patterns across states, not proof about individuals.</p>
 </figure>
 
@@ -120,8 +123,9 @@
     <span class="kicker">Interactive 3</span>
     <h3>Income and education gaps are far larger for inactivity than for obesity</h3>
   </figcaption>
-  <div class="vis-mount" data-vis="vis3_demo" data-label="Dot plot with margins of error of obesity and inactivity by demographic group for a selected place."></div>
-  <p class="note">Faint bars show each estimate's margin of error; gray ticks mark the U.S. value. “Data not reported” income responses are excluded, and some small groups have no estimate in some states.</p>
+  <div class="vis-mount" data-vis="vis3_demo" data-desc="vis3-desc" data-label="Dot plot with margins of error of obesity and inactivity by demographic group for a selected place."></div>
+  <p class="sr-only" id="vis3-desc">Dot plot comparing obesity and no leisure-time physical activity across demographic groups, with margins of error. Nationally, {{inc_low_pa}}% of adults in the lowest income group report no leisure-time activity, compared with {{inc_high_pa}}% in the highest, while obesity varies by only {{inc_ob_spread}} points across income groups.</p>
+  <p class="note">Faint bars show each estimate's margin of error; gray ticks mark the U.S. overall value (CDC national estimate). “Data not reported” income responses are excluded, and some small groups have no estimate in some states.</p>
 </figure>
 
 <p>Across income groups, the share of adults who get no leisure-time activity varies by {{inc_pa_spread}} points, while the obesity rate varies by only {{inc_ob_spread}}. Moving more takes free time, safe places to exercise and often money, and those are not spread evenly. The gaps show up more clearly in how much people move than in how much they weigh.</p>
@@ -138,7 +142,8 @@
     <span class="kicker">Interactive 4</span>
     <h3>Every state's obesity rate since {{first_year}}, and how each compares with the nation</h3>
   </figcaption>
-  <div class="vis-mount" data-vis="vis4_card" data-label="Heat map of obesity by state and year with a linked bar chart comparing the selected state to the U.S. on six indicators."></div>
+  <div class="vis-mount" data-vis="vis4_card" data-desc="vis4-desc" data-label="Heat map of obesity by state and year with a linked bar chart comparing the selected state to the U.S. overall on six indicators."></div>
+  <p class="sr-only" id="vis4-desc">Heat map of every state's obesity rate for each year from {{first_year}} to {{latest_year}}, sorted by the latest rate, linked to a bar chart comparing the selected state with the U.S. overall on six measures. {{card_ob_worse}} states have obesity rates clearly above the national rate and {{card_ob_better}} are clearly below it.</p>
 </figure>
 
 <p>Take {{def_state}}. Its obesity rate was {{def_ob_latest}}% in {{def_ob_year}}, ranking #{{def_rank}} of {{def_n_ranked}} reporting jurisdictions, up from {{def_ob_first}}% in {{first_year}}. {{def_card_sentence}} Across all states, {{card_ob_worse}} have obesity rates clearly above the national rate and {{card_ob_better}} are clearly below it.</p>
@@ -158,8 +163,8 @@
 
 <section class="method">
 <h2>About the data</h2>
-<p>The data comes from the CDC’s <a href="{{DATASET_CATALOG}}">Nutrition, Physical Activity, and Obesity – Behavioral Risk Factor Surveillance System</a> (<a href="{{DATASET_PAGE}}">data.cdc.gov</a>), a yearly phone survey of U.S. adults. We used six measures for the 50 states and D.C. from {{first_year}} to {{latest_year}}: obesity, no leisure-time physical activity, meeting the aerobic and muscle-strengthening guidelines, and eating fruit or vegetables less than once a day. Breakdowns by income, education, age, race/ethnicity and sex come from the same survey. Regions follow U.S. Census Bureau definitions. Data retrieved {{retrieved}}.</p>
-<p>Code and processed data are on <a href="{{REPO_URL}}">GitHub</a>. Download the chart data: <a href="data/state_year.json">state × year</a>, <a href="data/behavior_scatter.json">behaviors</a>, <a href="data/demographics.json">demographics</a>, <a href="data/report_card.json">report card</a>.</p>
+<p>The data comes from the CDC’s <a href="{{DATASET_CATALOG}}">Nutrition, Physical Activity, and Obesity – Behavioral Risk Factor Surveillance System</a> (<a href="{{DATASET_PAGE}}">data.cdc.gov</a>), a yearly phone survey of U.S. adults. We used six measures for the 50 states and D.C. from {{first_year}} to {{latest_year}}: obesity, no leisure-time physical activity, meeting the aerobic and muscle-strengthening guidelines, and eating fruit or vegetables less than once a day. Breakdowns by income, education, age, race/ethnicity and sex come from the same survey. “U.S. overall” values are CDC’s own national estimates for all U.S. adults, not averages of the state values. Regions follow U.S. Census Bureau definitions. Data retrieved {{retrieved}}.</p>
+<p>Code and processed data are on <a href="{{REPO_URL}}">GitHub</a>. Every slider and menu works with a keyboard; selecting a state by clicking the map or heat map currently needs a mouse or touch screen. Download the chart data: <a href="data/state_year.json">state × year</a>, <a href="data/behavior_scatter.json">behaviors</a>, <a href="data/demographics.json">demographics</a>, <a href="data/report_card.json">report card</a>.</p>
 <p><b>Further reading.</b> <a href="https://www.cdc.gov/obesity/data-and-statistics/adult-obesity-prevalence-maps.html">CDC Adult Obesity Prevalence Maps</a> · <a href="https://www.cdc.gov/brfss/index.html">About BRFSS</a> · <a href="https://odphp.health.gov/our-work/nutrition-physical-activity/physical-activity-guidelines/current-guidelines/top-10-things-know">Physical Activity Guidelines for Americans, 2nd ed.</a> · <a href="https://www2.census.gov/geo/pdfs/maps-data/maps/reference/us_regdiv.pdf">Census regions and divisions</a></p>
 </section>
 

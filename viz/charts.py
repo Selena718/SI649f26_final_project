@@ -38,7 +38,7 @@ DEMO = alt.UrlData("data/demographics.json", format=alt.DataFormat(type="json"))
 CARD = alt.UrlData("data/report_card.json", format=alt.DataFormat(type="json"))
 TOPO = alt.topo_feature("data/us-10m.json", "states")
 
-W = 640  # main plot width in pixels, shared by all charts
+W = 760  # main plot width in pixels, shared by all charts so they line up on the page
 
 
 # ---------------------------------------------------------------------------
@@ -147,7 +147,7 @@ def vis1_map(y0: int, y1: int):
 
     # --- headline banner (updates with slider + toggle) ---
     us_txt = alt.Chart(US).transform_filter(now).transform_calculate(
-        lbl='datum.year + "  ·  U.S. average " + format(datum.value, ".1f") + "%"'
+        lbl=f'datum.year + "  ·  {C.US_LABEL} " + format(datum.value, ".1f") + "%"'
     ).mark_text(align="left", baseline="middle", fontSize=22, fontWeight=700, color=C.INK).encode(
         x=alt.value(0), y=alt.value(16), text="lbl:N")
     count = alt.Chart(SY).transform_filter(now).transform_calculate(
@@ -171,7 +171,7 @@ def vis1_map(y0: int, y1: int):
     outline = alt.Chart(SY).transform_filter(now).transform_filter(pick).transform_lookup(
         lookup="id", from_=alt.LookupData(data=TOPO, key="id"), as_="geo"
     ).mark_geoshape(filled=False, stroke=C.INK, strokeWidth=2.4).encode(shape="geo:G").project("albersUsa")
-    the_map = alt.layer(background, states, outline).properties(width=W, height=380)
+    the_map = alt.layer(background, states, outline).properties(width=W, height=450)
 
     # --- linked trend lines ---
     X = alt.X("year:Q", title=None, scale=alt.Scale(domain=[y0, y1]),
@@ -185,8 +185,12 @@ def vis1_map(y0: int, y1: int):
         X, Y, tooltip=STATE_TIP)
     rule = alt.Chart(US).transform_filter(now).mark_rule(color=C.INK_3, strokeDash=[3, 3]).encode(X)
     us_line = alt.Chart(US).transform_filter(m_only).mark_line(strokeWidth=2.6, color=C.INK).encode(X, Y)
-    # us_lbl = alt.Chart(US).transform_filter(f"{m_only} && datum.year == {y1}").mark_text(
-    #     align="left", dx=7, dy=-7, fontSize=11, fontWeight=700, color=C.INK).encode(X, Y, text=alt.value("U.S."))
+    # invisible points on the U.S. line so hovering it says what the line is
+    us_hit = alt.Chart(US).transform_filter(m_only).transform_calculate(
+        place=f"'{C.US_TIP}'").mark_circle(size=60, opacity=0).encode(
+        X, Y, tooltip=[alt.Tooltip("place:N", title="Place"), alt.Tooltip("year:Q", title="Year", format="d"),
+                       pct("value", "Estimate (%)"), pct("lcl", "95% CI low"), pct("hcl", "95% CI high"),
+                       alt.Tooltip("n:Q", title="Survey respondents", format=",")])
     sel = alt.Chart(SY).transform_filter(m_only).transform_filter(pick)
     sel_line = sel.mark_line(strokeWidth=2.6, color=C.ACCENT,
                              point=alt.OverlayMarkDef(size=26, color=C.ACCENT, filled=True)).encode(
@@ -194,17 +198,13 @@ def vis1_map(y0: int, y1: int):
     sel_lbl = sel.transform_joinaggregate(maxyr="max(year)").transform_filter(
         "datum.year == datum.maxyr").mark_text(align="left", dx=7, dy=0, fontSize=11, fontWeight=700,
                                                color=C.ACCENT).encode(X, Y, text="state:N")
-    # annotation: CDC marks states at or above 35% as having the highest obesity
-    Y35 = alt.Y("v:Q", title="% of adults", scale=alt.Scale(domain=[10, 45]))
-    ref35 = alt.Chart(pd.DataFrame({"v": [35]})).mark_rule(
-        color=C.INK_3, strokeDash=[4, 4], strokeWidth=1).encode(y=Y35)
-    ref35_lbl = alt.Chart(pd.DataFrame({"v": [35]})).mark_text(
-        align="left", dx=4, dy=-7, fontSize=11, color=C.INK_2).encode(
-        y=Y35, x=alt.value(0), text=alt.value("35%: CDC’s highest-obesity level"))
-    lines = alt.layer(ref35, ref35_lbl, rule, others, us_line, sel_line, others_hit, sel_lbl).properties(
-        width=W, height=210,
+    # (The 35% reference line was removed: it looked like one more gray state line.
+    #  The 35% level is still shown by the map's color bins and the banner count.)
+    lines = alt.layer(rule, others, us_line, sel_line, others_hit, us_hit, sel_lbl).properties(
+        width=W, height=220,
         title=alt.TitleParams(f"Every state, {y0}–{y1}",
-                              subtitle="Black = U.S.  ·  blue = selected state  ·  gray = all other states"))
+                              subtitle=f"Black = {C.US_LABEL} (CDC national estimate, not a state average)"
+                                       "  ·  blue = selected state  ·  gray = other states"))
 
     chart = alt.vconcat(banner, the_map, lines, spacing=10).add_params(year, measure)
     return themed(chart)
@@ -237,7 +237,7 @@ def vis2_scatter(behaviors: list[str], default: str):
         shape=alt.Shape("region:N", scale=alt.Scale(domain=C.REGIONS, range=C.REGION_SHAPES), legend=legend),
         opacity=faded, tooltip=tip,
     ).add_params(region)
-    labels = base.mark_text(align="left", dx=7, dy=-1, fontSize=9, color=C.INK_3).encode(
+    labels = base.mark_text(align="left", dx=7, dy=-1, fontSize=10, color=C.INK_2).encode(
         X, Y, text="abbr:N", opacity=alt.when(region).then(alt.value(1)).otherwise(alt.value(0.15)))
     # annotation (shown for the inactivity view, where "above the line" is the top-left area)
     inactive = C.QUESTIONS[C.Q_INACTIVE]["short"]
@@ -245,7 +245,7 @@ def vis2_scatter(behaviors: list[str], default: str):
         align="left", baseline="top", fontSize=12, fontStyle="italic", color=C.INK_2, lineBreak="\n").encode(
         x=alt.value(8), y=alt.value(6),
         text=alt.value("States above the dashed line have more obesity\nthan their inactivity alone would predict"))
-    scatter = alt.layer(trend, pts, labels, above).properties(width=W, height=420)
+    scatter = alt.layer(trend, pts, labels, above).properties(width=W, height=440)
 
     # header: which behavior/year, plus live correlation from the regression
     head = base.transform_aggregate(yr="max(year)", n="count()", groupby=["behavior"]).transform_calculate(
@@ -271,7 +271,7 @@ def vis2_scatter(behaviors: list[str], default: str):
 # ---------------------------------------------------------------------------
 # Vis 3: the gap inside every state
 # ---------------------------------------------------------------------------
-def _demo_panel(measure: str, title: str, color: str, show_axis: bool):
+def _demo_panel(measure: str, title: str, color: str, show_axis: bool, title_color: str | None = None):
     base = alt.Chart(DEMO).transform_filter(f"datum.measure == '{measure}' && datum.dim == dim")
     sel = base.transform_filter("datum.state == place")
     ref = base.transform_filter(f"datum.abbr == '{C.US}' && place != '{C.US_NAME}'")
@@ -291,7 +291,7 @@ def _demo_panel(measure: str, title: str, color: str, show_axis: bool):
     ci = sel.mark_rule(strokeWidth=5, opacity=0.28, color=color, strokeCap="round").encode(
         Y, alt.X("lcl:Q", scale=scale, title="% of adults"), alt.X2("hcl:Q"))
     us_tick = ref.mark_tick(color=C.INK_3, thickness=2.5, size=20).encode(
-        Y, X, tooltip=[alt.Tooltip("group:N", title="Group"), pct("value", "U.S. estimate (%)")])
+        Y, X, tooltip=[alt.Tooltip("group:N", title="Group"), pct("value", f"{C.US_LABEL} (%)")])
     dot = sel.mark_circle(size=130, color=color, opacity=1, stroke=C.BG, strokeWidth=1.5).encode(Y, X, tooltip=tip)
     txt = sel.mark_text(dy=-14, fontSize=11, fontWeight=600, color=C.INK_2).encode(
         Y, X, text=alt.Text("value:Q", format=".1f"))
@@ -302,7 +302,7 @@ def _demo_panel(measure: str, title: str, color: str, show_axis: bool):
     return alt.layer(ci, us_tick, dot, txt, gap).properties(
         width=300, height=alt.Step(36),
         # frame="group": title starts at the plot's left edge, aligned with the gap note and the dots
-        title=alt.TitleParams(title, color=color, fontSize=15, offset=26, frame="group"))
+        title=alt.TitleParams(title, color=title_color or color, fontSize=15, offset=26, frame="group"))
 
 
 def vis3_demo(places: list[str]):
@@ -316,7 +316,7 @@ def vis3_demo(places: list[str]):
     ).mark_text(align="left", fontSize=18, fontWeight=700, color=C.INK).encode(
         x=alt.value(0), y=alt.value(14), text="lbl:N").properties(width=W, height=30)
     panels = alt.hconcat(
-        _demo_panel(C.MEASURE_OB, "Adults with obesity", C.OB_COLOR, True),
+        _demo_panel(C.MEASURE_OB, "Adults with obesity", C.OB_COLOR, True, title_color=C.OB_TEXT),
         _demo_panel(C.MEASURE_PA, "No leisure-time physical activity", C.PA_COLOR, False),
         spacing=28,
     ).resolve_scale(y="shared")
@@ -360,7 +360,7 @@ def vis4_card(y0: int, y1: int):
         x=alt.value(0), y=alt.value(16), text="state:N")
     sub = cb.transform_aggregate(groupby=["state"]).mark_text(
         align="left", fontSize=12, color=C.INK_2,
-        text="compared with the U.S. average, latest survey year").encode(x=alt.value(0), y=alt.value(42))
+        text=f"compared with the {C.US_LABEL} rate, latest survey year").encode(x=alt.value(0), y=alt.value(42))
     title_block = alt.layer(name, sub).properties(width=CW, height=56)
 
     Yc = alt.Y("indicator:N", title=None, sort=alt.EncodingSortField(field="order", op="min"),
@@ -376,7 +376,7 @@ def vis4_card(y0: int, y1: int):
                         legend=alt.Legend(title="Difference from the U.S. (gray = within the margin of error)", orient="bottom",
                                           direction="vertical", symbolType="square")),
         tooltip=[alt.Tooltip("indicator:N", title="Indicator"), pct("value", "State (%)"),
-                 pct("lcl", "95% CI low"), pct("hcl", "95% CI high"), pct("us_value", "U.S. (%)"),
+                 pct("lcl", "95% CI low"), pct("hcl", "95% CI high"), pct("us_value", f"{C.US_LABEL} (%)"),
                  alt.Tooltip("diff:Q", title="Difference (pts)", format="+.1f"),
                  alt.Tooltip("status:N", title="Verdict"), alt.Tooltip("year:Q", title="Year", format="d")],
     )

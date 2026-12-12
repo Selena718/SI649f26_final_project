@@ -147,7 +147,7 @@ FONT = "Inter, 'Helvetica Neue', Arial, sans-serif"
 BG = "#fbf8f3"            # warm paper
 INK = "#1d1a16"           # primary text
 INK_2 = "#5c544b"         # secondary text
-INK_3 = "#8a8177"         # tertiary / annotations
+INK_3 = "#6f665c"         # tertiary / annotations (5.3:1 on BG, passes WCAG AA for small text)
 GRID = "#ebe5db"
 NODATA = "#d9d3c9"
 CONTEXT = "#d6cfc4"       # de-emphasized "other states" lines
@@ -166,9 +166,16 @@ REGION_SHAPES = ["circle", "square", "triangle-up", "diamond"]
 
 # Measure accents
 OB_COLOR = "#c2571a"      # obesity (burnt orange, darkest end of the warm ramp)
+OB_TEXT = "#a8481b"       # darker orange for small text, so it passes WCAG AA contrast (5.5:1 on BG)
 PA_COLOR = "#2b6cb0"      # inactivity (blue)
 ACCENT = "#2b6cb0"        # selected state
 
 # Report-card status colors (diverging logic: worse / better / neutral)
 STATUS = ["Worse than U.S.", "Not clearly different", "Better than U.S."]
-STATUS_COLORS = ["#d4702c", "#c9c1b5", "#2b6cb0"]
+STATUS_COLORS = ["#d4702c", "#978e82", "#2b6cb0"]   # neutral gray kept at >= 3:1 on BG
+
+# Wording for the national line/value, used in every chart that shows it.
+# The U.S. row is CDC's own national estimate for all U.S. adults, not an
+# average of the state values.
+US_LABEL = "U.S. overall"
+US_TIP = "United States (CDC national estimate)"
