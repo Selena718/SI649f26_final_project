@@ -181,26 +181,26 @@ def vis1_map(y0: int, y1: int):
     m_only = "datum.measure == measure"
     others = alt.Chart(SY).transform_filter(m_only).mark_line(
         strokeWidth=0.9, color=C.CONTEXT, opacity=0.9).encode(X, Y, detail="abbr:N")
-    others_hit = alt.Chart(SY).transform_filter(m_only).mark_circle(size=45, opacity=0).encode(
-        X, Y, tooltip=STATE_TIP)
+    # (gray lines are context only: no hover, so the pointer never lands on another state)
     rule = alt.Chart(US).transform_filter(now).mark_rule(color=C.INK_3, strokeDash=[3, 3]).encode(X)
-    us_line = alt.Chart(US).transform_filter(m_only).mark_line(strokeWidth=2.6, color=C.INK).encode(X, Y)
-    # invisible points on the U.S. line so hovering it says what the line is
-    us_hit = alt.Chart(US).transform_filter(m_only).transform_calculate(
-        place=f"'{C.US_TIP}'").mark_circle(size=60, opacity=0).encode(
-        X, Y, tooltip=[alt.Tooltip("place:N", title="Place"), alt.Tooltip("year:Q", title="Year", format="d"),
-                       pct("value", "Estimate (%)"), pct("lcl", "95% CI low"), pct("hcl", "95% CI high"),
-                       alt.Tooltip("n:Q", title="Survey respondents", format=",")])
+    # U.S. line with a dot for every year, styled like the selected state's line
+    us = alt.Chart(US).transform_filter(m_only).transform_calculate(state=f"'{C.US_TIP}'")
+    us_line = us.mark_line(strokeWidth=2.6, color=C.INK,
+                           point=alt.OverlayMarkDef(size=26, color=C.INK, filled=True)).encode(X, Y)
     sel = alt.Chart(SY).transform_filter(m_only).transform_filter(pick)
     sel_line = sel.mark_line(strokeWidth=2.6, color=C.ACCENT,
-                             point=alt.OverlayMarkDef(size=26, color=C.ACCENT, filled=True)).encode(
-        X, Y, tooltip=STATE_TIP)
+                             point=alt.OverlayMarkDef(size=26, color=C.ACCENT, filled=True)).encode(X, Y)
+    # Only the black (U.S.) and blue (selected state) lines show values on hover.
+    # Invisible, larger circles on their yearly points make them easy to hit.
+    line_tip = [alt.Tooltip("state:N", title="Place")] + STATE_TIP[1:]
+    us_hit = us.mark_circle(size=220, opacity=0).encode(X, Y, tooltip=line_tip)
+    sel_hit = sel.mark_circle(size=220, opacity=0).encode(X, Y, tooltip=line_tip)
     sel_lbl = sel.transform_joinaggregate(maxyr="max(year)").transform_filter(
         "datum.year == datum.maxyr").mark_text(align="left", dx=7, dy=0, fontSize=11, fontWeight=700,
                                                color=C.ACCENT).encode(X, Y, text="state:N")
     # (The 35% reference line was removed: it looked like one more gray state line.
     #  The 35% level is still shown by the map's color bins and the banner count.)
-    lines = alt.layer(rule, others, us_line, sel_line, others_hit, us_hit, sel_lbl).properties(
+    lines = alt.layer(rule, others, us_line, sel_line, us_hit, sel_hit, sel_lbl).properties(
         width=W, height=220,
         title=alt.TitleParams(f"Every state, {y0}–{y1}",
                               subtitle=f"Black = {C.US_LABEL} (CDC national estimate, not a state average)"
@@ -373,8 +373,11 @@ def vis4_card(y0: int, y1: int):
     bars = cb.mark_bar(height=18, cornerRadiusEnd=3).encode(
         Yc, Xc,
         color=alt.Color("status:N", scale=alt.Scale(domain=C.STATUS, range=C.STATUS_COLORS),
-                        legend=alt.Legend(title="Difference from the U.S. (gray = within the margin of error)", orient="bottom",
-                                          direction="vertical", symbolType="square")),
+                        legend=alt.Legend(title="Compared with the U.S.", orient="bottom",
+                                          direction="vertical", symbolType="square", labelLimit=360,
+                                          labelExpr="datum.label == 'Not clearly different'"
+                                                    " ? 'Not clearly different (within the margin of error)'"
+                                                    " : datum.label")),
         tooltip=[alt.Tooltip("indicator:N", title="Indicator"), pct("value", "State (%)"),
                  pct("lcl", "95% CI low"), pct("hcl", "95% CI high"), pct("us_value", f"{C.US_LABEL} (%)"),
                  alt.Tooltip("diff:Q", title="Difference (pts)", format="+.1f"),
