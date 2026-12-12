@@ -82,6 +82,14 @@ def compute(sy: pd.DataFrame, us: pd.DataFrame, scatter: pd.DataFrame, scatter_y
     piv = piv[piv["y_first"] == y0]
     s["n_rose"] = str(int((piv["v1"] > piv["v0"]).sum()))
     s["n_compared"] = str(len(piv))
+    # Interactive 1 headline: "every state and D.C." when every jurisdiction rose
+    n_rose, n_cmp = int((piv["v1"] > piv["v0"]).sum()), len(piv)
+    if n_rose == n_cmp == len(C.STATES):
+        s["rose_headline"] = f"Obesity rose in every state and D.C. between {y0} and {y1}"
+    elif n_rose == n_cmp:
+        s["rose_headline"] = f"Obesity rose in all {n_cmp} states with data between {y0} and {y1}"
+    else:
+        s["rose_headline"] = f"Obesity rose in {n_rose} of {n_cmp} states between {y0} and {y1}"
     both = ob[ob["year"].isin([y0, y1])].pivot_table(index="abbr", columns="year", values="value").dropna()
     # Spearman rho = Pearson correlation of the ranks (avoids needing scipy)
     rho = both[y0].rank().corr(both[y1].rank()) if len(both) > 2 else float("nan")

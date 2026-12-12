@@ -140,10 +140,15 @@ figure.vis.wide {
 @keyframes shimmer { to { background-position: -200% 0; } }
 .vis-error { font: 400 14px/1.5 var(--sans); color: #9b2c2c; padding: 20px; background: #fdf2f2; border-radius: 6px; }
 
-/* Alignment rule: every figure uses the same wide frame (figure.vis.wide);
+/* New alignment rule: every figure uses the same wide frame (figure.vis.wide);
    headings and notes start at the frame's left edge, and each chart, together
-   with its controls, is centered in the frame. */
-.vega-embed { display: flex !important; flex-direction: column; width: max-content; max-width: none; margin: 0 auto; }
+   with its controls, is centered in the frame.
+   vega-embed adds the .vega-embed class to .vis-mount itself; the chart and its
+   controls live in .chart-wrapper. Auto margins center the wrapper, and fall back
+   to left-aligned + horizontal scroll when a chart is wider than the screen. */
+.vega-embed { display: flex !important; flex-direction: column; }
+.vega-embed > .chart-wrapper { display: flex !important; flex-direction: column; margin: 0 auto; }
+.vega-embed .vega-bindings:empty { display: none; }   /* charts without controls: no empty bar */
 .vega-embed .vega-bindings {
   order: -1;
   display: flex; flex-wrap: wrap; gap: 10px 26px; align-items: center;
