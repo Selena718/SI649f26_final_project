@@ -15,7 +15,7 @@
   --accent: #d1291a;          /* fills, rules and large text */
   --accent-text: #b51d17;     /* small text: 6.7:1 on white */
   --font: "Libre Franklin", "Helvetica Neue", Arial, sans-serif;
-  --col: 680px;
+  --col: 780px;               /* text column: ~80 characters per line, closer to the 1060px figures */
   --wide: 1060px;
 }
 
@@ -25,7 +25,7 @@ body {
   margin: 0;
   background: var(--bg);
   color: var(--ink);
-  font: 400 18px/1.62 var(--font);
+  font: 400 19px/1.62 var(--font);
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
   overflow-x: hidden;
@@ -100,12 +100,10 @@ b, strong { font-weight: 700; }
 /* Style the article column. */
 .article { max-width: var(--col); margin: 0 auto; padding: 8px 16px 40px; }
 .article p { margin: 0 0 1.15em; }
-.lede::first-letter {
-  float: left;
-  font: 900 4.2em/.8 var(--font);
-  padding: .05em .08em 0 0;
-  color: var(--accent);
-}
+/* Opening paragraph: larger, with a bold first line. (A drop cap was removed:
+   the letter "I" in a heavy sans-serif renders as a bare red bar.) */
+.lede { font-size: 1.12em; line-height: 1.55; }
+.lede::first-line { font-weight: 800; }
 section { margin-top: 64px; }
 h2 {
   font: 900 clamp(28px, 3.6vw, 36px)/1.12 var(--font);
