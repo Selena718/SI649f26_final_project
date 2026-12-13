@@ -86,10 +86,13 @@ def compute(sy: pd.DataFrame, us: pd.DataFrame, scatter: pd.DataFrame, scatter_y
     n_rose, n_cmp = int((piv["v1"] > piv["v0"]).sum()), len(piv)
     if n_rose == n_cmp == len(C.STATES):
         s["rose_headline"] = f"Obesity rose in every state and D.C. between {y0} and {y1}"
+        s["rose_sentence"] = "The rate rose in every state and D.C."
     elif n_rose == n_cmp:
         s["rose_headline"] = f"Obesity rose in all {n_cmp} states with data between {y0} and {y1}"
+        s["rose_sentence"] = f"The rate rose in all {n_cmp} states with data in both years."
     else:
         s["rose_headline"] = f"Obesity rose in {n_rose} of {n_cmp} states between {y0} and {y1}"
+        s["rose_sentence"] = f"The rate rose in {n_rose} of the {n_cmp} states with data in both years."
     both = ob[ob["year"].isin([y0, y1])].pivot_table(index="abbr", columns="year", values="value").dropna()
     # Spearman rho = Pearson correlation of the ranks (avoids needing scipy)
     rho = both[y0].rank().corr(both[y1].rank()) if len(both) > 2 else float("nan")
@@ -123,7 +126,7 @@ def compute(sy: pd.DataFrame, us: pd.DataFrame, scatter: pd.DataFrame, scatter_y
     for qid in C.SCATTER_QIDS:
         g = scatter[scatter["qid"] == qid]
         if len(g) > 2:
-            s[f"r_{qid}"] = f"{g['behavior_value'].corr(g['obesity']):.2f}"
+            s[f"r_{qid}"] = f"{g['behavior_value'].corr(g['obesity']):.2f}".replace("-", "−")  # typographic minus
             s[f"n_{qid}"] = str(len(g))
             s[f"yr_{qid}"] = str(scatter_years[qid])
         else:
@@ -142,7 +145,8 @@ def compute(sy: pd.DataFrame, us: pd.DataFrame, scatter: pd.DataFrame, scatter_y
 
     s["demo_year"] = str(int(d["year"].max())) if len(d) else "—"
     lo, hi = ends("Income")
-    s.update(inc_low_label=str(lo), inc_high_label=str(hi))
+    # lowercase first letter so the label reads inside a sentence ("earning less than $15,000")
+    s.update(inc_low_label=str(lo)[:1].lower() + str(lo)[1:], inc_high_label=str(hi))
     il, ih = val(C.MEASURE_PA, "Income", lo), val(C.MEASURE_PA, "Income", hi)
     s.update(inc_low_pa=f1(il), inc_high_pa=f1(ih), inc_pa_ratio=f1(il / ih) if il and ih else "—")
     s.update(inc_low_ob=f1(val(C.MEASURE_OB, "Income", lo)), inc_high_ob=f1(val(C.MEASURE_OB, "Income", hi)))

@@ -158,13 +158,16 @@ def vis1_map(y0: int, y1: int):
 
     # --- headline banner (updates with slider + toggle) ---
     us_txt = alt.Chart(US).transform_filter(now).transform_calculate(
-        lbl=f'datum.year + "  ·  {C.US_LABEL} " + format(datum.value, ".1f") + "%"'
+        lbl=f'datum.year + "  ·  {C.US_LABEL} " + (measure == "{C.MEASURE_OB}" ? "obesity " : "inactivity ")'
+            ' + format(datum.value, ".1f") + "%"'
     ).mark_text(align="left", baseline="middle", fontSize=22, fontWeight=700, color=C.INK).encode(
         x=alt.value(0), y=alt.value(16), text="lbl:N")
     count = alt.Chart(SY).transform_filter(now).transform_calculate(
         hi="datum.value >= 35 ? 1 : 0"
     ).transform_aggregate(n35="sum(hi)", n="count()").transform_calculate(
-        lbl='datum.n35 + " of " + datum.n + " reporting states (incl. DC) at or above 35%"'
+        # the 35% count is an obesity benchmark, so the inactivity view names the measure instead
+        lbl=f'measure == "{C.MEASURE_OB}" ? datum.n35 + " of " + datum.n + " reporting states (incl. DC) at or above 35%"'
+            ' : "Share of adults with no leisure-time physical activity"'
     ).mark_text(align="left", baseline="middle", fontSize=13, color=C.INK_2).encode(
         x=alt.value(0), y=alt.value(42), text="lbl:N")
     # Color key drawn in the banner's empty right side, right above the map (labeled at both ends)
@@ -237,7 +240,8 @@ def vis1_map(y0: int, y1: int):
     #  The 35% level is still shown by the map's color bins and the banner count.)
     lines = alt.layer(rule, others, us_line, sel_line, *us_ends, us_hit, sel_hit, sel_lbl).properties(
         width=W, height=220,
-        title=alt.TitleParams(f"Every state, {y0}–{y1}",
+        title=alt.TitleParams(
+            alt.ExprRef(f"'Every state, {y0}–{y1}: ' + (measure == '{C.MEASURE_OB}' ? 'obesity' : 'no leisure-time physical activity')"),
                               subtitle=f"Black = {C.US_LABEL} (CDC national estimate, not a state average)"
                                        "  ·  blue = selected state  ·  gray = other states"))
 
@@ -300,7 +304,7 @@ def vis2_scatter(behaviors: list[str], default: str):
     r = base.transform_regression("behavior_value", "obesity", params=True).transform_calculate(
         r="(datum.coef[1] >= 0 ? 1 : -1) * sqrt(datum.rSquared)",
     ).transform_calculate(
-        lbl='"Correlation: " + format(datum.r, ".2f") + "   (1 = perfect match, 0 = no link)"'
+        lbl='"Correlation: " + format(datum.r, ".2f") + "   (±1 = perfect match, 0 = no link)"'
     ).mark_text(align="left", fontSize=12, fontWeight=700, color=C.INK).encode(
         x=alt.value(0), y=alt.value(56), text="lbl:N")
     header = alt.layer(h1, h2, r).properties(width=W, height=92)  # room for the region legend
@@ -428,11 +432,17 @@ def vis4_card(y0: int, y1: int):
 
     Yc = alt.Y("indicator:N", title=None, sort=alt.EncodingSortField(field="order", op="min"),
                axis=alt.Axis(labelFontSize=12, labelColor=C.INK, labelLimit=190, ticks=False, domain=False))
-    Xc = alt.X("diff:Q", title="Points vs. U.S.  (← healthier · less healthy →)",
-               scale=alt.Scale(domain=[-15, 15], clamp=True),
-               axis=alt.Axis(values=[-15, -10, -5, 0, 5, 10, 15]))
+    # Gridlines every 5 points; labels only at -15 / 0 / +15 so they never collide.
+    # Both layers below get the same axis definition, otherwise Vega-Lite merges
+    # them and drops these settings.
+    card_title = "Points vs. U.S.  (← healthier · less healthy →)"
+    card_scale = alt.Scale(domain=[-15, 15], clamp=True)
+    card_axis = alt.Axis(values=[-15, -10, -5, 0, 5, 10, 15], labelOverlap=False,
+                         labelExpr="datum.value == 0 ? '0' : abs(datum.value) == 15 ? "
+                                   "(datum.value > 0 ? '+15' : '−15') : ''")
+    Xc = alt.X("diff:Q", title=card_title, scale=card_scale, axis=card_axis)
     zero = alt.Chart(pd.DataFrame({"zero": [0]})).mark_rule(color=C.INK_2, strokeWidth=1).encode(
-        x=alt.X("zero:Q", scale=alt.Scale(domain=[-15, 15])))
+        x=alt.X("zero:Q", title=card_title, scale=card_scale, axis=card_axis))
     bars = cb.mark_bar(height=18, cornerRadiusEnd=3).encode(
         Yc, Xc,
         color=alt.Color("status:N", scale=alt.Scale(domain=C.STATUS, range=C.STATUS_COLORS),

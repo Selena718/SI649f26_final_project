@@ -21,7 +21,7 @@
 <header class="hero">
   <p class="eyebrow">Data story · Public health</p>
   <h1>{{TITLE}}</h1>
-  <p class="dek">Over {{n_years}} years of CDC surveys, the share of American adults with obesity climbed in nearly every state, even as fewer people said they never exercise. Where you live, what you earn and how long you stayed in school still shape who carries that weight.</p>
+  <p class="dek">Over {{n_years}} years of CDC surveys, the share of American adults with obesity climbed in every state, even as fewer people said they never exercise. Where you live, what you earn and how long you stayed in school still shape who carries that weight.</p>
   <p class="byline">By {{AUTHORS}} &nbsp;·&nbsp; {{COURSE}}<br>Data: CDC Behavioral Risk Factor Surveillance System, {{first_year}}–{{latest_year}} &nbsp;·&nbsp; retrieved {{retrieved}}</p>
 
   <div class="nf" role="group" aria-label="Obesity Facts: the three headline numbers">
@@ -46,7 +46,7 @@
 
 <p class="lede">In {{first_year}}, about one in four American adults ({{us_ob_first}}%) had obesity, meaning a body-mass index of 30 or higher. {{first_35_sentence}}</p>
 
-<p>By {{latest_year}}, the national rate was {{us_ob_latest}}%, about one in three adults. {{n35_latest}} states were at or above 35%, the level CDC uses to mark the states with the highest obesity. The rate rose in {{n_rose}} of the {{n_compared}} states with data in both years. These numbers come from the <a href="https://www.cdc.gov/brfss/index.html">Behavioral Risk Factor Surveillance System</a> (BRFSS), a phone survey of hundreds of thousands of adults each year and the country's largest continuous health survey.</p>
+<p>By {{latest_year}}, the national rate was {{us_ob_latest}}%, about one in three adults. {{n35_latest}} states were at or above 35%, the level CDC uses to mark the states with the highest obesity. {{rose_sentence}} These numbers come from the <a href="https://www.cdc.gov/brfss/index.html">Behavioral Risk Factor Surveillance System</a> (BRFSS), a phone survey of hundreds of thousands of adults each year and the country's largest continuous health survey.</p>
 
 <p>The usual explanation is that Americans move too little. The data complicate that story. The share of adults who say they do <em>no</em> physical activity in their free time has not gone up; if anything, it has drifted down. To understand what is going on, we have to look at three things together: time, place and people.</p>
 
@@ -54,7 +54,7 @@
 <section>
 <h2><span class="sec-num">1</span>A map that kept getting darker</h2>
 
-<p>In {{first_year}}, most states fell in the middle shades of red. By {{latest_year}}, the darkest shades had spread out from the South through the Ohio Valley and across the Plains. {{top_state}} had the highest rate ({{top_value}}%), and {{low_state}} had the lowest of any state ({{low_value}}%). The District of Columbia was at {{dc_value}}%. For comparison, the national rate in {{first_year}} was {{us_ob_first}}%.</p>
+<p>In {{first_year}}, most states fell in the middle shades of red. By {{latest_year}}, the darker shades (35–40%) had spread out from the South through the Ohio Valley and across the Plains. {{top_state}} had the highest rate ({{top_value}}%), and {{low_state}} had the lowest of any state ({{low_value}}%). The District of Columbia was at {{dc_value}}%. For comparison, the national rate in {{first_year}} was {{us_ob_first}}%.</p>
 
 <figure class="vis wide" id="vis1">
   <figcaption class="vis-head">
@@ -94,7 +94,7 @@
 <section>
 <h2><span class="sec-num">3</span>Place still predicts weight</h2>
 
-<p>Across states, the link between activity and obesity is strong. In {{yr_Q047}}, states with more inactive adults tended to have more adults with obesity: a correlation of <b>{{r_Q047}}</b> across {{n_Q047}} states, where 1 would be a perfect match. States where more people met the federal <a href="https://odphp.health.gov/our-work/nutrition-physical-activity/physical-activity-guidelines/current-guidelines/top-10-things-know">150-minutes-a-week aerobic guideline</a> tended to have <em>less</em> obesity (a correlation of {{r_Q043}} in {{yr_Q043}}). Diet follows the same pattern: the share of adults eating vegetables less than once a day tracks obesity with a correlation of {{r_Q019}}.</p>
+<p>Across states, the link between activity and obesity is strong. In {{yr_Q047}}, states with more inactive adults tended to have more adults with obesity: a correlation of <b>{{r_Q047}}</b> across {{n_Q047}} states, where 1 would be a perfect match. States where more people met the federal <a href="https://odphp.health.gov/our-work/nutrition-physical-activity/physical-activity-guidelines/current-guidelines/top-10-things-know">150-minutes-a-week aerobic guideline</a> tended to have <em>less</em> obesity (a correlation of {{r_Q043}} in {{yr_Q043}}). Diet shows a similar link: the share of adults eating fruit less than once a day tracks obesity with a correlation of {{r_Q018}}, while the link for vegetables is weaker ({{r_Q019}}).</p>
 
 <figure class="vis wide" id="vis2">
   <figcaption class="vis-head">
@@ -106,7 +106,7 @@
   <p class="note">Each behavior uses its most recent survey year. These are patterns across states, not proof about individuals.</p>
 </figure>
 
-<p>Southern states such as West Virginia, Kentucky and Arkansas combine high inactivity with high obesity. Many Midwestern states are a different case: they sit above the trend line, with more obesity than their inactivity alone would predict. Averaging the states in each region for {{latest_year}} gives this ranking, from highest to lowest: {{region_sentence}}. {{region_note}}</p>
+<p>Southern states such as West Virginia, Kentucky and Arkansas combine high inactivity with high obesity. Many Midwestern states stand out in a different way: their inactivity is near the middle, but their obesity is among the highest, so they sit well above the trend line. Averaging the states in each region for {{latest_year}} gives this ranking, from highest to lowest: {{region_sentence}}. {{region_note}}</p>
 
 <p>For the aerobic guideline, the pattern runs the other way. Western states such as Colorado and Utah have some of the most active adults and some of the lowest obesity rates. Activity matters, but it is only part of the picture.</p>
 </section>
@@ -131,7 +131,7 @@
   </figcaption>
   <div class="vis-mount" data-vis="vis3_demo" data-desc="vis3-desc" data-label="Dot plot with margins of error of obesity and inactivity by demographic group for a selected place."></div>
   <p class="sr-only" id="vis3-desc">Dot plot comparing obesity and no leisure-time physical activity across demographic groups, with margins of error. Nationally, {{inc_low_pa}}% of adults in the lowest income group report no leisure-time activity, compared with {{inc_high_pa}}% in the highest, while obesity varies by only {{inc_ob_spread}} points across income groups.</p>
-  <p class="note">Faint bars show each estimate's margin of error; gray ticks mark the U.S. overall value (CDC national estimate). “Data not reported” income responses are excluded, and some small groups have no estimate in some states.</p>
+  <p class="note">Faint bars show each estimate's margin of error. When a state is selected, gray ticks mark the U.S. overall value (CDC national estimate). “Data not reported” income responses are excluded, and some small groups have no estimate in some states.</p>
 </figure>
 
 <p>Across income groups, the share of adults who get no leisure-time activity varies by {{inc_pa_spread}} points, while the obesity rate varies by only {{inc_ob_spread}}. Moving more takes free time, safe places to exercise and often money, and those are not spread evenly. The gaps show up more clearly in how much people move than in how much they weigh.</p>
